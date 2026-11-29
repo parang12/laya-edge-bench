@@ -82,7 +82,7 @@ docker compose -f .\model_bench\compose.yaml logs --tail 30 gateway
 
 ### 연결 확인
 
-아래 명령으로 MQTT 요청 5건을 보냅니다. 측정 앱을 쓸 경우 저장소 최상위 폴더에서 `.\모델_측정_실행.cmd`를 실행하고 **Docker MQTT · 100회**를 누릅니다. 이 버튼은 Docker 볼륨의 모델을 사용합니다. 측정 후 **엑셀로 내보내기**를 누르면 요약과 요청별 결과를 저장할 수 있습니다.
+아래 명령으로 MQTT 요청 5건을 보냅니다. 측정 앱을 쓸 경우 저장소 최상위 폴더에서 `.\model_bench\모델_측정_실행.cmd`를 실행하고 **Docker MQTT · 100회**를 누릅니다. 이 버튼은 Docker 볼륨의 모델을 사용합니다. 측정 후 **엑셀로 내보내기**를 누르면 요약과 요청별 결과를 저장할 수 있습니다.
 
 ```powershell
 .\model_bench\.venv\Scripts\python.exe .\model_bench\benchmark_mqtt.py --requests 5 --output results/local/docker-mqtt-smoke.json

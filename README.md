@@ -23,12 +23,13 @@ AI4I 센서 데이터로 설비의 **정상과 네 가지 고장 유형**을 구
 ```text
 laya-edge-bench/
 ├── docs/             # 파인튜닝·경량화 기록과 Docker 가이드
-├── notebooks/        # 파인튜닝 실험 노트북
+├── notebooks/        # 파인튜닝·MQTT 실험 노트북
 ├── data/             # 센서 오차 입력 1,040건과 생성 코드
 ├── results/          # 세 모델의 세 차례 측정과 비교 그래프
-├── model_bench/      # Docker 실행 설정 · MQTT 측정 CLI · Windows 앱
-└── 모델_측정_실행.cmd # Windows 측정 도구 실행
+└── model_bench/       # Docker 실행 설정 · MQTT 측정 CLI · Windows 앱 및 실행 파일
 ```
+
+[실험 노트북](./notebooks/) · [기준선 거리 특징 비교 기록](./docs/ai4i_margin_sweep.md)
 
 ## Docker 측정 실행
 
@@ -38,7 +39,7 @@ Windows에서 측정 도구가 시험 센서값을 재생하고 결과를 기록
 
 | 측정 | 실행 방법 | 저장 형식 |
 |---|---|---|
-| 연결과 응답 확인 | `모델_측정_실행.cmd`에서 **Docker MQTT · 100회** | Excel |
+| 연결과 응답 확인 | [Windows 측정 앱](./model_bench/모델_측정_실행.cmd)에서 **Docker MQTT · 100회** | Excel |
 | 최종 비교 재현 | `benchmark_ai4i_test.py`로 [센서 오차 입력 1,040건](./data/ai4i_sensor_stress/) 전송 | 요약 JSON, 요청별 CSV·JSONL |
 
 Windows 앱의 **모델 검증 · 80건**과 **MQTT 테스트 · 100회**는 PC 내부에서 모델을 구동하는 개발용 모드입니다.
