@@ -46,6 +46,7 @@ def prediction_response(predict, request):
             elapsed = (time.perf_counter() - started) * 1000
             prediction = {"prediction": prediction, "inference_ms": round(elapsed, 3)}
         response.update(status="ok", prediction=prediction["prediction"],
+                        probabilities=prediction.get("probabilities"),
                         model_input_at=prediction.get("model_input_at"),
                         model_output_at=prediction.get("model_output_at"),
                         inference_ms=prediction.get("inference_ms"))
@@ -231,6 +232,7 @@ async def _run(schedule, predict, on_record, stop_event, timeout, broker_address
                 row["error"] = "응답 시간 초과"
             elif response.get("status") == "ok" and isinstance(response.get("prediction"), str):
                 row.update(status="ok", prediction=response["prediction"],
+                           probabilities=response.get("probabilities"),
                            model_input_at=response.get("model_input_at"),
                            model_output_at=response.get("model_output_at"),
                            inference_ms=response.get("inference_ms"), total_ms=total)

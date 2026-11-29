@@ -1,0 +1,95 @@
+{
+  "dataset": "data/ai4i_sensor_stress/ai4i_sensor_stress_1040.json",
+  "dataset_sha256": "04eec2359957ef9559ac3c8b7981b1f34aad4aba62b44f9365223e5b2e6c13c2",
+  "start_time": "2026-11-23T22:31:43+09:00",
+  "elapsed_seconds": 283.417,
+  "planned": 1040,
+  "attempted": 1040,
+  "distinct_ids": 1040,
+  "completed": true,
+  "status": {
+    "ok": 1040,
+    "timeout": 0,
+    "error": 0
+  },
+  "gateway": {
+    "model": "laya-ai4i-student-fp32-S2_kd_a05_T2_e32",
+    "features": "margin",
+    "torch_threads": 2,
+    "warmup_count": 3,
+    "laya_version": "0.4.35",
+    "torch_version": "2.15.0+cpu",
+    "runtime": "pytorch",
+    "inference_threads": 2,
+    "cpu_limit": 2.0,
+    "memory_limit_mib": 2048.0,
+    "memory_peak_mib": 927.36
+  },
+  "model_sha256": "5b486796bd0da8a998f57fedb59826affeb11f52a8c7f721aa5c3b452f81c5ce",
+  "sampling": "1040 distinct test inputs once, in dataset order, MQTT QoS 1, sequential, timeout 10 seconds",
+  "scoring_note": "Metrics compare outputs to unchanged original labels; perturbed cases are sensitivity checks, not confirmed ground truth. Metrics cover attempted cases only. Errors, timeouts and out-of-choice outputs count as invalid and incorrect.",
+  "metrics": {
+    "total": 1040,
+    "accuracy": 0.8442307692307692,
+    "macro_f1": 0.825391533207997,
+    "invalid": 0,
+    "classes": [
+      {
+        "label": "정상",
+        "correct": 255,
+        "total": 260,
+        "precision": 0.6455696202531646,
+        "recall": 0.9807692307692307,
+        "f1": 0.7786259541984732
+      },
+      {
+        "label": "열 방출 장애",
+        "correct": 212,
+        "total": 260,
+        "precision": 0.9506726457399103,
+        "recall": 0.8153846153846154,
+        "f1": 0.8778467908902692
+      },
+      {
+        "label": "동력 고장",
+        "correct": 184,
+        "total": 208,
+        "precision": 0.9583333333333334,
+        "recall": 0.8846153846153846,
+        "f1": 0.92
+      },
+      {
+        "label": "과부하 고장",
+        "correct": 178,
+        "total": 208,
+        "precision": 1.0,
+        "recall": 0.8557692307692307,
+        "f1": 0.9222797927461139
+      },
+      {
+        "label": "공구 마모 고장",
+        "correct": 49,
+        "total": 104,
+        "precision": 0.9423076923076923,
+        "recall": 0.47115384615384615,
+        "f1": 0.6282051282051282
+      }
+    ]
+  },
+  "false_normal_by_class": {
+    "열 방출 장애": 48,
+    "동력 고장": 22,
+    "과부하 고장": 15,
+    "공구 마모 고장": 55
+  },
+  "false_normal_total": 140,
+  "probability_records": 1040,
+  "inference_ms": {
+    "median": 228.43349999999998,
+    "p95": 237.718
+  },
+  "mqtt_round_trip_ms": {
+    "median": 271.40700000000004,
+    "p95": 281.345
+  }
+}

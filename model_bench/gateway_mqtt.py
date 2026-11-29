@@ -136,7 +136,20 @@ def main():
         "warmup_count": len(warmup),
         "laya_version": version("laya"),
         "torch_version": str(torch.__version__),
+        "runtime": "pytorch",
+        "inference_threads": torch.get_num_threads(),
     }
+    if os.environ.get("LAYA_ONNX_FILE"):
+        session_options = trial.model.session.get_session_options()
+        metadata.update(
+            runtime="onnxruntime",
+            onnxruntime_version=version("onnxruntime"),
+            onnx_providers=trial.model.session.get_providers(),
+            inference_threads=session_options.intra_op_num_threads,
+            inference_inter_op_threads=session_options.inter_op_num_threads,
+        )
+        if metadata["onnx_providers"] != ["CPUExecutionProvider"] or metadata["inference_threads"] != threads:
+            raise RuntimeError("ONNX Runtime CPU provider or thread count failed verification")
     serve(os.environ.get("LAYA_MQTT_HOST", "broker"),
           int(os.environ.get("LAYA_MQTT_BROKER_PORT", "1883")), predict, metadata, stop)
 

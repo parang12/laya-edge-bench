@@ -1,0 +1,327 @@
+{
+  "dataset_sha256": "04eec2359957ef9559ac3c8b7981b1f34aad4aba62b44f9365223e5b2e6c13c2",
+  "dataset_rows": 1040,
+  "runs": [
+    {
+      "model": "fp32",
+      "run_number": 1,
+      "directory": "round1_fp32",
+      "start_time": "2026-11-23T16:54:30+09:00",
+      "elapsed_seconds": 622.816,
+      "model_sha256": "419add916f11a3b6a144022efbe24f8d2b8014641f1635713dd77409379c2958",
+      "runtime": "pytorch",
+      "status": {
+        "ok": 1040,
+        "timeout": 0,
+        "error": 0
+      },
+      "all_ok": true,
+      "valid_pairs_vs_first": 1040,
+      "prediction_differences_vs_first": 0,
+      "prediction_difference_udis": [],
+      "status_differences_vs_first": 0,
+      "status_difference_udis": [],
+      "inference_p50_ms": 550.7995000000001,
+      "inference_p95_ms": 582.346,
+      "mqtt_p50_ms": 593.837,
+      "mqtt_p95_ms": 625.355,
+      "memory_peak_mib": 2048.01
+    },
+    {
+      "model": "fp32",
+      "run_number": 2,
+      "directory": "round2_fp32",
+      "start_time": "2026-11-23T21:58:55+09:00",
+      "elapsed_seconds": 611.716,
+      "model_sha256": "419add916f11a3b6a144022efbe24f8d2b8014641f1635713dd77409379c2958",
+      "runtime": "pytorch",
+      "status": {
+        "ok": 1040,
+        "timeout": 0,
+        "error": 0
+      },
+      "all_ok": true,
+      "valid_pairs_vs_first": 1040,
+      "prediction_differences_vs_first": 0,
+      "prediction_difference_udis": [],
+      "status_differences_vs_first": 0,
+      "status_difference_udis": [],
+      "inference_p50_ms": 542.53,
+      "inference_p95_ms": 560.459,
+      "mqtt_p50_ms": 585.4485,
+      "mqtt_p95_ms": 604.132,
+      "memory_peak_mib": 2048.01
+    },
+    {
+      "model": "fp32",
+      "run_number": 3,
+      "directory": "round3_fp32",
+      "start_time": "2026-11-23T22:21:27+09:00",
+      "elapsed_seconds": 609.033,
+      "model_sha256": "419add916f11a3b6a144022efbe24f8d2b8014641f1635713dd77409379c2958",
+      "runtime": "pytorch",
+      "status": {
+        "ok": 1040,
+        "timeout": 0,
+        "error": 0
+      },
+      "all_ok": true,
+      "valid_pairs_vs_first": 1040,
+      "prediction_differences_vs_first": 0,
+      "prediction_difference_udis": [],
+      "status_differences_vs_first": 0,
+      "status_difference_udis": [],
+      "inference_p50_ms": 540.9735000000001,
+      "inference_p95_ms": 558.267,
+      "mqtt_p50_ms": 583.772,
+      "mqtt_p95_ms": 601.391,
+      "memory_peak_mib": 2048.01
+    },
+    {
+      "model": "int8_b",
+      "run_number": 1,
+      "directory": "round1_int8",
+      "start_time": "2026-11-23T17:12:17+09:00",
+      "elapsed_seconds": 752.697,
+      "model_sha256": "224b37d9e65bc5810603db76c08070861823ab7707a0c66204147e5c74694eac",
+      "runtime": "onnxruntime",
+      "status": {
+        "ok": 1040,
+        "timeout": 0,
+        "error": 0
+      },
+      "all_ok": true,
+      "valid_pairs_vs_first": 1040,
+      "prediction_differences_vs_first": 0,
+      "prediction_difference_udis": [],
+      "status_differences_vs_first": 0,
+      "status_difference_udis": [],
+      "inference_p50_ms": 674.093,
+      "inference_p95_ms": 717.541,
+      "mqtt_p50_ms": 717.0174999999999,
+      "mqtt_p95_ms": 759.0,
+      "memory_peak_mib": 934.94
+    },
+    {
+      "model": "int8_b",
+      "run_number": 2,
+      "directory": "round2_int8",
+      "start_time": "2026-11-23T21:46:42+09:00",
+      "elapsed_seconds": 725.324,
+      "model_sha256": "224b37d9e65bc5810603db76c08070861823ab7707a0c66204147e5c74694eac",
+      "runtime": "onnxruntime",
+      "status": {
+        "ok": 1040,
+        "timeout": 0,
+        "error": 0
+      },
+      "all_ok": true,
+      "valid_pairs_vs_first": 1040,
+      "prediction_differences_vs_first": 0,
+      "prediction_difference_udis": [],
+      "status_differences_vs_first": 0,
+      "status_difference_udis": [],
+      "inference_p50_ms": 652.1765,
+      "inference_p95_ms": 687.625,
+      "mqtt_p50_ms": 695.2645,
+      "mqtt_p95_ms": 731.518,
+      "memory_peak_mib": 768.16
+    },
+    {
+      "model": "int8_b",
+      "run_number": 3,
+      "directory": "round3_int8",
+      "start_time": "2026-11-23T22:09:14+09:00",
+      "elapsed_seconds": 725.2,
+      "model_sha256": "224b37d9e65bc5810603db76c08070861823ab7707a0c66204147e5c74694eac",
+      "runtime": "onnxruntime",
+      "status": {
+        "ok": 1040,
+        "timeout": 0,
+        "error": 0
+      },
+      "all_ok": true,
+      "valid_pairs_vs_first": 1040,
+      "prediction_differences_vs_first": 0,
+      "prediction_difference_udis": [],
+      "status_differences_vs_first": 0,
+      "status_difference_udis": [],
+      "inference_p50_ms": 649.1265000000001,
+      "inference_p95_ms": 686.223,
+      "mqtt_p50_ms": 691.905,
+      "mqtt_p95_ms": 729.294,
+      "memory_peak_mib": 719.77
+    },
+    {
+      "model": "student_s2",
+      "run_number": 1,
+      "directory": "round1_student",
+      "start_time": "2026-11-23T17:44:15+09:00",
+      "elapsed_seconds": 295.357,
+      "model_sha256": "5b486796bd0da8a998f57fedb59826affeb11f52a8c7f721aa5c3b452f81c5ce",
+      "runtime": "pytorch",
+      "status": {
+        "ok": 1040,
+        "timeout": 0,
+        "error": 0
+      },
+      "all_ok": true,
+      "valid_pairs_vs_first": 1040,
+      "prediction_differences_vs_first": 0,
+      "prediction_difference_udis": [],
+      "status_differences_vs_first": 0,
+      "status_difference_udis": [],
+      "inference_p50_ms": 238.148,
+      "inference_p95_ms": 259.425,
+      "mqtt_p50_ms": 280.8755,
+      "mqtt_p95_ms": 301.935,
+      "memory_peak_mib": 1662.57
+    },
+    {
+      "model": "student_s2",
+      "run_number": 2,
+      "directory": "round2_student",
+      "start_time": "2026-11-23T21:41:46+09:00",
+      "elapsed_seconds": 289.268,
+      "model_sha256": "5b486796bd0da8a998f57fedb59826affeb11f52a8c7f721aa5c3b452f81c5ce",
+      "runtime": "pytorch",
+      "status": {
+        "ok": 1040,
+        "timeout": 0,
+        "error": 0
+      },
+      "all_ok": true,
+      "valid_pairs_vs_first": 1040,
+      "prediction_differences_vs_first": 0,
+      "prediction_difference_udis": [],
+      "status_differences_vs_first": 0,
+      "status_difference_udis": [],
+      "inference_p50_ms": 231.614,
+      "inference_p95_ms": 255.452,
+      "mqtt_p50_ms": 274.581,
+      "mqtt_p95_ms": 298.651,
+      "memory_peak_mib": 1629.12
+    },
+    {
+      "model": "student_s2",
+      "run_number": 3,
+      "directory": "round3_student",
+      "start_time": "2026-11-23T22:31:43+09:00",
+      "elapsed_seconds": 283.417,
+      "model_sha256": "5b486796bd0da8a998f57fedb59826affeb11f52a8c7f721aa5c3b452f81c5ce",
+      "runtime": "pytorch",
+      "status": {
+        "ok": 1040,
+        "timeout": 0,
+        "error": 0
+      },
+      "all_ok": true,
+      "valid_pairs_vs_first": 1040,
+      "prediction_differences_vs_first": 0,
+      "prediction_difference_udis": [],
+      "status_differences_vs_first": 0,
+      "status_difference_udis": [],
+      "inference_p50_ms": 228.43349999999998,
+      "inference_p95_ms": 237.718,
+      "mqtt_p50_ms": 271.40700000000004,
+      "mqtt_p95_ms": 281.345,
+      "memory_peak_mib": 927.36
+    }
+  ],
+  "by_model": {
+    "fp32": {
+      "runs": 3,
+      "model_sha256": "419add916f11a3b6a144022efbe24f8d2b8014641f1635713dd77409379c2958",
+      "measures": {
+        "inference_p50_ms": {
+          "median": 542.53,
+          "min": 540.9735000000001,
+          "max": 550.7995000000001
+        },
+        "inference_p95_ms": {
+          "median": 560.459,
+          "min": 558.267,
+          "max": 582.346
+        },
+        "mqtt_p50_ms": {
+          "median": 585.4485,
+          "min": 583.772,
+          "max": 593.837
+        },
+        "mqtt_p95_ms": {
+          "median": 604.132,
+          "min": 601.391,
+          "max": 625.355
+        },
+        "memory_peak_mib": {
+          "median": 2048.01,
+          "min": 2048.01,
+          "max": 2048.01
+        }
+      }
+    },
+    "int8_b": {
+      "runs": 3,
+      "model_sha256": "224b37d9e65bc5810603db76c08070861823ab7707a0c66204147e5c74694eac",
+      "measures": {
+        "inference_p50_ms": {
+          "median": 652.1765,
+          "min": 649.1265000000001,
+          "max": 674.093
+        },
+        "inference_p95_ms": {
+          "median": 687.625,
+          "min": 686.223,
+          "max": 717.541
+        },
+        "mqtt_p50_ms": {
+          "median": 695.2645,
+          "min": 691.905,
+          "max": 717.0174999999999
+        },
+        "mqtt_p95_ms": {
+          "median": 731.518,
+          "min": 729.294,
+          "max": 759.0
+        },
+        "memory_peak_mib": {
+          "median": 768.16,
+          "min": 719.77,
+          "max": 934.94
+        }
+      }
+    },
+    "student_s2": {
+      "runs": 3,
+      "model_sha256": "5b486796bd0da8a998f57fedb59826affeb11f52a8c7f721aa5c3b452f81c5ce",
+      "measures": {
+        "inference_p50_ms": {
+          "median": 231.614,
+          "min": 228.43349999999998,
+          "max": 238.148
+        },
+        "inference_p95_ms": {
+          "median": 255.452,
+          "min": 237.718,
+          "max": 259.425
+        },
+        "mqtt_p50_ms": {
+          "median": 274.581,
+          "min": 271.40700000000004,
+          "max": 280.8755
+        },
+        "mqtt_p95_ms": {
+          "median": 298.651,
+          "min": 281.345,
+          "max": 301.935
+        },
+        "memory_peak_mib": {
+          "median": 1629.12,
+          "min": 927.36,
+          "max": 1662.57
+        }
+      }
+    }
+  },
+  "note": "Three process runs per model on the same correlated 80-origin/1040-input set. Latency and memory figures are per-run summaries, not confidence intervals. memory.peak is the container cgroup peak and may include cache. CPU quota is not CPU pinning. FP32/S2 use PyTorch and INT8 uses ONNX Runtime. Model hash for ONNX may omit external weights; image identity, external weights, host cache and swap must be verified separately."
+}

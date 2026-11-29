@@ -1,6 +1,6 @@
 # Docker 게이트웨이 MQTT 벤치마크
 
-Windows PC에서 AI4I 시험 데이터를 MQTT로 재생하고, Docker 게이트웨이에서 실행하는 Laya 기준 모델의 분류 성능과 지연시간을 측정합니다. 측정 앱은 100회 실행과 Excel 내보내기를 지원합니다. 명령줄에서는 같은 입력 순서로 1,000회 실행하고 요약과 요청별 결과를 JSON으로 저장합니다.
+Windows PC에서 AI4I 시험 데이터를 MQTT로 재생하고, Docker 게이트웨이에서 기준 Laya·양자화 Laya·증류 Laya의 분류 성능과 지연시간을 비교합니다. Windows 측정 앱은 100회 실행과 Excel 내보내기를 지원합니다. 세 모델의 최종 비교에는 [원본 및 센서 오차 입력 1,040건](../data/ai4i_sensor_stress/README.md)과 명령줄 도구를 사용합니다.
 
 ```text
 Windows 측정 도구 ↔ Mosquitto 브로커 ↔ Laya 추론 게이트웨이
@@ -24,31 +24,46 @@ py -3.12 -m venv .\model_bench\.venv
 .\model_bench\.venv\Scripts\python.exe -m pip install -r .\model_bench\requirements.txt
 ```
 
-FP32 기준 모델 릴리스에서 `laya-ai4i-fp32-B_margin_500.zip`을 내려받아 압축을 풉니다. 다음 단계에서 지정할 폴더의 바로 아래에 `model.safetensors`, `rl_agent_config.json`, `questions.json`, `run_config.json`, `encoder/`, `tokenizer/`가 있어야 합니다. [FP32 기준 모델 릴리스](https://github.com/parang12/laya-edge-bench/releases/tag/ai4i-b-margin-fp32)
+세 모델 ZIP을 [GitHub Releases](https://github.com/parang12/laya-edge-bench/releases)에서 내려받아 압축을 풉니다. 다음 단계에서는 `rl_agent_config.json`, `questions.json`, `run_config.json`, `encoder/`, `tokenizer/`가 바로 아래에 있는 폴더를 지정합니다.
 
-릴리스 ZIP의 SHA-256은 `fa023eb9ae135083ef1a2bdd8bc0b114259bd1a70ba54f522cfb728b414ae403`입니다. PowerShell의 `Get-FileHash -Algorithm SHA256`에 내려받은 ZIP 경로를 지정해 확인할 수 있습니다.
+| 모델 | 릴리스 파일 | 가중치 또는 그래프 |
+|---|---|---|
+| 기준 Laya | [`laya-ai4i-fp32-B_margin_500.zip`](https://github.com/parang12/laya-edge-bench/releases/tag/ai4i-b-margin-fp32) | `model.safetensors` |
+| 양자화 Laya | [`Laya_INT8_B.zip`](https://github.com/parang12/laya-edge-bench/releases/tag/ai4i-int8-embedding) | `laya_int8_embedding.onnx`와 `laya_int8_embedding.onnx.data` |
+| 증류 Laya | [`laya-ai4i-student-fp32-S2_kd_a05_T2_e32.zip`](https://github.com/parang12/laya-edge-bench/releases/tag/ai4i-student-fp32) | `model.safetensors` |
+
+양자화 모델의 두 ONNX 파일은 같은 폴더에 둡니다. 학습 재개용 `checkpoint_latest/`가 함께 들어 있다면 상위 폴더의 가중치를 사용합니다.
 
 센서값과 정답은 저장소의 [고정 시험 사례 80건](../model_bench/ai4i_test_cases.json)에 포함되어 있습니다. 이 파일은 설비 예지보전용 합성 데이터인 AI4I 2020에서 선택한 사례를 기록합니다. [UCI AI4I 2020 Predictive Maintenance Dataset](https://doi.org/10.24432/C5HS5C)
 
 ## 2. 모델을 Docker 볼륨에 복사
 
-아래 경로의 예시를 압축을 푼 위치로 바꿉니다. 최초 복사는 빈 볼륨에서 실행합니다. 같은 모델을 다시 측정할 때는 볼륨을 재사용하고 `docker run` 복사를 건너뜁니다. 게이트웨이는 볼륨을 `/model`에 읽기 전용으로 연결합니다.
+아래 예시는 기준 모델입니다. 모델마다 서로 다른 볼륨 이름을 사용하고, 압축을 푼 위치를 지정합니다. 최초 복사는 빈 볼륨에서 실행합니다. 같은 모델을 다시 측정할 때는 볼륨을 재사용합니다. 게이트웨이는 볼륨을 `/model`에 읽기 전용으로 연결합니다.
 
 ```powershell
 $modelDir = (Resolve-Path 'C:\models\laya-ai4i-fp32-B_margin_500').Path
 $env:LAYA_MODEL_VOLUME = 'laya-edge-bench-model-b-margin-500'
 $env:LAYA_MODEL_LABEL = 'laya-ai4i-fp32-B_margin_500'
+$env:LAYA_ONNX_FILE = ''
 
 docker volume create $env:LAYA_MODEL_VOLUME
 docker run --rm --network none `
   --mount "type=bind,source=$modelDir,target=/source,readonly" `
   --mount "type=volume,source=$env:LAYA_MODEL_VOLUME,target=/target,volume-nocopy" `
-  python:3.12-slim sh -ceu 'test -f /source/model.safetensors; if find /target -mindepth 1 -print -quit | grep -q .; then echo target_volume_must_be_empty >&2; exit 1; fi; cp -a /source/. /target/; diff -qr /source /target'
+  python:3.12-slim sh -ceu 'test -f /source/rl_agent_config.json; if find /target -mindepth 1 -print -quit | grep -q .; then echo target_volume_must_be_empty >&2; exit 1; fi; cp -a /source/. /target/; diff -qr /source /target'
 ```
+
+세 모델을 각각 복사한 뒤에도 측정할 모델에 맞춰 아래 환경 변수를 설정합니다.
+
+| 모델 | `LAYA_MODEL_VOLUME` 예시 | `LAYA_MODEL_LABEL` | `LAYA_ONNX_FILE` |
+|---|---|---|---|
+| 기준 Laya | `laya-edge-bench-model-b-margin-500` | `laya-ai4i-fp32-B_margin_500` | 빈 문자열 |
+| 양자화 Laya | `laya-edge-bench-model-int8-b` | `laya-ai4i-onnx-int8-b-margin-500` | `laya_int8_embedding.onnx` |
+| 증류 Laya | `laya-edge-bench-model-student-s2` | `laya-ai4i-student-fp32-S2_kd_a05_T2_e32` | 빈 문자열 |
 
 ## 3. 게이트웨이 실행
 
-같은 PowerShell에서 CPU 2코어 분량, 컨테이너 메모리 2 GiB, PyTorch 연산 스레드 2개를 지정합니다. Compose는 메모리 한도와 메모리·스왑 합계 한도를 같은 값으로 설정하므로 게이트웨이는 스왑을 사용하지 않습니다. [Docker 메모리·스왑 설정](https://docs.docker.com/engine/containers/resource_constraints/#--memory-swap-details)
+같은 PowerShell에서 CPU 2코어 분량, 컨테이너 메모리 2 GiB, 추론 스레드 2개를 지정합니다. Compose는 메모리 한도와 메모리·스왑 합계 한도를 같은 값으로 설정하므로 게이트웨이는 스왑을 사용하지 않습니다. 기준·증류 모델은 PyTorch, 양자화 모델은 ONNX Runtime CPU를 사용합니다. [Docker 메모리·스왑 설정](https://docs.docker.com/engine/containers/resource_constraints/#--memory-swap-details)
 
 ```powershell
 $env:LAYA_GATEWAY_CPUS = '2'
@@ -61,48 +76,61 @@ docker compose -f .\model_bench\compose.yaml ps
 docker compose -f .\model_bench\compose.yaml logs --tail 30 gateway
 ```
 
-게이트웨이는 모델을 읽고 예열 추론 3회를 실행합니다. 로그에 `Gateway ready. Model: laya-ai4i-fp32-B_margin_500`이 보이면 측정할 수 있습니다. Docker Desktop의 **Containers → laya-edge-bench**에서도 브로커와 게이트웨이의 상태 및 로그를 확인할 수 있습니다. [Docker Desktop 컨테이너 화면](https://docs.docker.com/desktop/use-desktop/container/)
+게이트웨이는 모델을 읽고 예열 추론 3회를 실행합니다. 로그에 `Gateway ready. Model:`과 선택한 모델 이름이 보이면 측정할 수 있습니다. 같은 이미지를 재사용할 때는 `--build`를 생략합니다. Docker Desktop의 **Containers → laya-edge-bench**에서도 브로커와 게이트웨이의 상태 및 로그를 확인할 수 있습니다. [Docker Desktop 컨테이너 화면](https://docs.docker.com/desktop/use-desktop/container/)
 
-## 4. 연결 확인과 1,000회 측정
+## 4. 연결 확인과 최종 1,040건 측정
 
 ### 연결 확인
 
 아래 명령으로 MQTT 요청 5건을 보냅니다. 측정 앱을 쓸 경우 저장소 최상위 폴더에서 `.\모델_측정_실행.cmd`를 실행하고 **Docker MQTT · 100회**를 누릅니다. 이 버튼은 Docker 볼륨의 모델을 사용합니다. 측정 후 **엑셀로 내보내기**를 누르면 요약과 요청별 결과를 저장할 수 있습니다.
 
 ```powershell
-.\model_bench\.venv\Scripts\python.exe .\model_bench\benchmark_mqtt.py --requests 5 --output results/docker-mqtt-smoke.json
+.\model_bench\.venv\Scripts\python.exe .\model_bench\benchmark_mqtt.py --requests 5 --output results/local/docker-mqtt-smoke.json
 ```
 
-### 1,000회 측정
+### 최종 비교 재현
 
-연결 확인 후 게이트웨이를 새로 만들어 모델 로딩과 예열부터 최대 메모리를 측정할 수 있게 합니다. `Gateway ready` 로그를 다시 확인하고 1,000회 명령을 실행합니다.
+모델에 맞게 볼륨·라벨·ONNX 환경 변수를 설정하고, 실행마다 게이트웨이를 새로 만들어 로딩과 예열부터 최대 메모리를 기록합니다. 아래 명령을 실행하고 새 모델의 `Gateway ready` 로그를 확인합니다.
 
 ```powershell
 docker compose -f .\model_bench\compose.yaml up -d --no-build --force-recreate --no-deps gateway
 docker compose -f .\model_bench\compose.yaml logs --tail 30 gateway
 ```
 
+아래는 기준 Laya 1회차 예시입니다. 모델마다 식별값을 바꾸고, 출력 폴더는 실행마다 새 이름을 지정합니다.
+
 ```powershell
-.\model_bench\.venv\Scripts\python.exe .\model_bench\benchmark_mqtt.py --requests 1000 --output results/docker-mqtt-fp32.json
+$modelSha = '419add916f11a3b6a144022efbe24f8d2b8014641f1635713dd77409379c2958'
+.\model_bench\.venv\Scripts\python.exe .\model_bench\benchmark_ai4i_test.py `
+  data/ai4i_sensor_stress/ai4i_sensor_stress_1040.json `
+  results/local/round1_fp32 $env:LAYA_MQTT_PORT $modelSha
 ```
 
-고유 사례 80건을 먼저 보내고, 5개 유형에서 4건씩 고른 20건을 이어서 보냅니다. 이 100건 순서를 10회 재생합니다. 요청은 한 번에 하나씩 보내며 응답 제한은 기본 10초입니다. 요청이 연속 5회 시간 초과되면 측정을 중단합니다. 브로커 포트를 바꿀 때는 Compose의 `LAYA_MQTT_PORT`와 명령줄의 `--port`에 같은 값을 지정합니다. `--timeout`은 요청당 제한 시간(초), `--requests`는 전송할 요청 수입니다.
+| 모델 | 측정 결과의 모델 SHA-256 |
+|---|---|
+| 기준 Laya | `419add916f11a3b6a144022efbe24f8d2b8014641f1635713dd77409379c2958` |
+| 양자화 Laya | `224b37d9e65bc5810603db76c08070861823ab7707a0c66204147e5c74694eac` |
+| 증류 Laya | `5b486796bd0da8a998f57fedb59826affeb11f52a8c7f721aa5c3b452f81c5ce` |
 
-반복 측정에는 실행마다 다른 `--output` 경로를 사용합니다. 결과의 `gateway.features`가 `margin`인지 확인하면 B_margin_500의 16개 특징을 사용했는지 알 수 있습니다. `configuration.test_cases_sha256`은 고정된 사례의 순서와 내용을 확인할 때 사용합니다.
+두 FP32 모델은 `model.safetensors`의 SHA-256입니다. INT8 B는 그래프 파일 바이트에 `.onnx.data` 파일 바이트를 이어 붙인 스트림의 SHA-256입니다. 명령 인수의 식별값은 결과에 기록되므로 사용한 파일을 확인한 뒤 전달합니다.
+
+요청은 입력 파일 순서대로 한 건씩 보내며 QoS 1과 요청당 10초 제한을 적용합니다. 1회차는 **기준 → 양자화 → 증류**, 2회차는 **증류 → 양자화 → 기준**, 3회차는 **양자화 → 기준 → 증류** 순서로 실행합니다. 각 실행은 `summary.json`, `requests.csv`, `requests.jsonl`을 저장합니다. [공개 측정 기록](../results/ai4i-1040/README.md)
+
+연결 확인과 기존 반복 부하 테스트에는 `benchmark_mqtt.py`를 사용할 수 있습니다. 이 도구의 `--requests 1000`은 80개 원본과 20개 반복 요청의 순서를 10회 재생하는 구성입니다.
 
 ## 5. 결과 읽기
 
 | 항목 | 계산 방법 |
 | --- | --- |
 | 응답 성공·시간 초과·오류 | 전체 전송 요청을 기준으로 집계합니다. |
-| 정확도·Macro-F1·유형별 재현율 | 고유 80건의 첫 응답을 사용합니다. 반복은 제외하고 시간 초과와 오류는 정답으로 세지 않습니다. Macro-F1은 5개 유형의 F1을 같은 비중으로 평균합니다. |
+| 정확도·Macro-F1·유형별 재현율 | 원본 성능은 `noise_level=clean`인 80건으로 계산합니다. 센서 오차에 대한 민감도는 중간·큰 오차 각 480건에서 따로 계산합니다. Macro-F1은 5개 유형의 F1을 같은 비중으로 평균합니다. |
 | 추론 지연 `inference_ms` | 게이트웨이의 모델 호출 직전부터 결과 반환까지입니다. |
 | MQTT 왕복 지연 `total_ms` | Windows에서 요청을 발행하기 직전부터 해당 응답을 받을 때까지입니다. 브로커 전달, 게이트웨이 처리와 추론이 포함됩니다. |
-| 게이트웨이 최대 메모리 | 게이트웨이 컨테이너의 메모리 최대값입니다. 정상 종료 시 모델 로딩과 예열부터 측정 종료까지 포함합니다. |
+| 게이트웨이 최대 메모리 | 게이트웨이 컨테이너의 cgroup `memory.peak`입니다. 모델 로딩, 예열, 요청 처리 중 최대값을 포함합니다. |
 
 지연은 응답에 성공한 요청만 대상으로 중앙값과 p95를 계산합니다. p95는 전체 성공 요청 중 약 95%가 그 시간 이내에 처리됐음을 뜻합니다. 같은 PC에서 비교할 때는 게이트웨이 자원 한도, 입력 순서, 요청 수, 시간 제한을 맞춥니다.
 
-명령이 오류로 끝나도 기록한 요청과 실패 원인을 JSON에서 확인할 수 있습니다. 고유 80건을 모두 시도한 경우에 분류 지표를 계산하며, 게이트웨이에서 마지막 메모리 값을 받지 못한 경우에는 `memory_peak_mib`가 `null`입니다. 기준 FP32는 Windows에서 실행을 확인했고 macOS의 실행과 지연 특성은 별도 검증이 필요합니다. INT8과 학생 모델은 각 모델의 추론 경로가 게이트웨이에 연결된 뒤 같은 요청으로 측정할 수 있습니다.
+실패 건은 응답 집계에 포함하며 성공한 분류로 세지 않습니다. `gateway.features`의 `margin`으로 공통 16개 입력 특징을 사용했는지 확인할 수 있습니다. `gateway.runtime`과 `dataset_sha256`도 함께 확인합니다. 공개 결과는 Windows x86 호스트의 Docker 측정이며, 다른 하드웨어에서의 메모리와 지연은 별도로 측정합니다.
 
 ## 6. 문제 확인과 종료
 

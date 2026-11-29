@@ -16,6 +16,7 @@ services:
     environment:
       LAYA_AI4I_MODEL: /model
       LAYA_MODEL_LABEL: "${LAYA_MODEL_LABEL:-laya-ai4i-fp32-B_margin_500}"
+      LAYA_ONNX_FILE: "${LAYA_ONNX_FILE:-}"
       LAYA_TORCH_THREADS: "${LAYA_TORCH_THREADS:-2}"
       LAYA_MQTT_HOST: broker
     volumes:

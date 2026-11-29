@@ -5,3 +5,4 @@
 !ai4i_replay_cases.py
 !gateway_mqtt.py
 !mqtt_bench.py
+!configure_onnx_cpu.py

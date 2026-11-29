@@ -10,7 +10,7 @@ from threading import Lock, Thread
 from time import perf_counter_ns
 
 
-DEFAULT_MODEL = Path.home() / "Documents" / "3학년2학기" / "사물인테넷" / "model" / "laya_ai4i_v7"
+DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "models" / "laya_ai4i_v7"
 OVERSTRAIN_LIMIT = {"L": 11000, "M": 12000, "H": 13000}
 
 
@@ -90,8 +90,17 @@ class AI4ITrial:
 
     def _load_model(self):
         if self.model is None:
-            if not (self.model_path / "model.safetensors").is_file():
-                raise FileNotFoundError(f"모델 가중치를 찾을 수 없습니다: {self.model_path}")
+            graph_name = os.environ.get("LAYA_ONNX_FILE")
+            if graph_name:
+                if Path(graph_name).name != graph_name or not graph_name.endswith(".onnx"):
+                    raise ValueError("LAYA_ONNX_FILE must name an ONNX file in the model directory")
+                graph = self.model_path / graph_name
+                required = (graph, graph.with_suffix(".onnx.data"))
+            else:
+                required = (self.model_path / "model.safetensors",)
+            for file in required:
+                if not file.is_file():
+                    raise FileNotFoundError(f"모델 파일을 찾을 수 없습니다: {file}")
             with (self.model_path / "questions.json").open(encoding="utf-8") as source:
                 questions = json.load(source)
             config_path = self.model_path / "run_config.json"
@@ -104,7 +113,10 @@ class AI4ITrial:
             os.environ.setdefault("HF_HUB_OFFLINE", "1")
             os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
             import laya
-            self.model = laya.load(str(self.model_path))
+            if graph_name:
+                self.model = laya.load(str(self.model_path), backend="onnx", onnx_path=str(graph))
+            else:
+                self.model = laya.load(str(self.model_path))
             self.questions = questions
             self.features = features
 
@@ -125,6 +137,7 @@ class AI4ITrial:
                     model_input_at=entered_at.isoformat(timespec="milliseconds"),
                     model_output_at=returned_at.isoformat(timespec="milliseconds"),
                     inference_ms=round(elapsed_ms, 3),
+                    probabilities=result.get("answers", {}).get("diagnosis", {}).get("probabilities"),
                 )
             try:
                 answer = result["answers"]["diagnosis"]["choice"]
